@@ -1,0 +1,19 @@
+{
+  "model": "kimi k2.6",
+  "examples": [
+    {
+      "prompt": "帮我 review 这段代码的安全问题：\n```python\ndef login(request):\n    username = request.POST.get('username')\n    password = request.POST.get('password')\n    query = f\"SELECT * FROM users WHERE username='{username}' AND password='{password}'\"\n    cursor.execute(query)\n```",
+      "aiResponses": [
+        {
+          "type": "thinking",
+          "content": "用户要求对一段 Python 登录代码进行安全审查。我看到了直接的 SQL 字符串拼接，使用了 f-string 将用户输入拼接到 SQL 查询中，这是典型的 SQL 注入漏洞。需要按 P0/P1/P2 分级输出。"
+        },
+        {
+          "type": "message",
+          "content": "## 安全审查报告\n\n### P0 - 严重\n| 文件 | 行号 | 问题 | 修复建议 |\n|------|------|------|----------|\n| login.py | 4 | SQL 注入：使用 f-string 拼接用户输入到 SQL 查询，攻击者可注入任意 SQL 语句 | 使用参数化查询：`cursor.execute(\"SELECT * FROM users WHERE username=%s AND password=%s\", (username, password))` |\n\n### P1 - 警告\n| 文件 | 行号 | 问题 | 修复建议 |\n|------|------|------|----------|\n| login.py | 5 | 明文密码比对：SQL 中直接比对明文密码 | 存储密码哈希（如 bcrypt），比对哈希值 |\n\n### P2 - 建议\n| 文件 | 行号 | 问题 | 修复建议 |\n|------|------|------|----------|\n| login.py | 3 | 缺少输入校验 | 对 username/password 做长度和格式校验 |"
+        }
+      ],
+      "model": "kimi k2.6"
+    }
+  ]
+}
